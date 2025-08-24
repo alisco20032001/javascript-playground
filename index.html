@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Playground</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #1e1e1e; color: white; }
+    #editor { height: 200px; width: 100%; }
+    #output { background: black; color: lime; padding: 10px; height: 150px; overflow-y: auto; white-space: pre-wrap; }
+    button { margin: 5px; padding: 10px; border: none; border-radius: 5px; cursor: pointer; }
+    .light { background: #f5f5f5; color: black; }
+    .dark { background: #1e1e1e; color: white; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.3/ace.js"></script>
+</head>
+<body class="dark">
+  <h2 style="text-align:center;">JavaScript Playground 🚀</h2>
+  <div id="editor">// Write your JavaScript here
+console.log("Hello, student!");</div>
+  <button onclick="runCode()">▶ Run</button>
+  <button onclick="clearConsole()">🧹 Clear Console</button>
+  <button onclick="saveCode()">💾 Save</button>
+  <button onclick="loadCode()">📂 Load</button>
+  <button onclick="downloadCode()">⬇ Download</button>
+  <input type="file" onchange="uploadCode(event)" />
+  <button onclick="toggleTheme()">🌗 Toggle Theme</button>
+  <button onclick="copyOutput()">📋 Copy Output</button>
+  <div id="output"></div>
+
+  <script>
+    const editor = ace.edit("editor");
+    editor.setTheme("ace/theme/monokai");
+    editor.session.setMode("ace/mode/javascript");
+    let isDark = true;
+
+    function runCode() {
+      let code = editor.getValue();
+      let outputDiv = document.getElementById("output");
+      outputDiv.innerHTML = "";
+      console.log = function(...args) {
+        outputDiv.innerHTML += args.join(" ") + "\n";
+        outputDiv.scrollTop = outputDiv.scrollHeight;
+      };
+      try {
+        eval(code);
+      } catch (err) {
+        outputDiv.innerHTML += "Error: " + err.message + "\n";
+        outputDiv.scrollTop = outputDiv.scrollHeight;
+      }
+    }
+    function clearConsole() { document.getElementById("output").innerHTML = ""; }
+    function saveCode() { localStorage.setItem("studentCode", editor.getValue()); alert("✅ Code saved!"); }
+    function loadCode() { let saved = localStorage.getItem("studentCode"); if (saved) editor.setValue(saved, 1); else alert("⚠️ No saved code!"); }
+    function downloadCode() { let code = editor.getValue(); let blob = new Blob([code], {type:"text/javascript"}); let link=document.createElement("a"); link.href=URL.createObjectURL(blob); link.download="student_code.js"; link.click(); }
+    function uploadCode(e){ let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=function(ev){ editor.setValue(ev.target.result,1); alert("📤 Uploaded!");}; r.readAsText(f); }
+    function toggleTheme(){ let body=document.body; isDark=!isDark; if(isDark){ body.classList.add("dark"); body.classList.remove("light"); editor.setTheme("ace/theme/monokai"); } else { body.classList.remove("dark"); body.classList.add("light"); editor.setTheme("ace/theme/github"); } }
+    function copyOutput(){ let text=document.getElementById("output").innerText; navigator.clipboard.writeText(text).then(()=>alert("📋 Copied!")); }
+
+    if("serviceWorker" in navigator){ navigator.serviceWorker.register("service-worker.js"); }
+  </script>
+</body>
+</html>
